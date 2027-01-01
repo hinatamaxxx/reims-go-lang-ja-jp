@@ -1,0 +1,14 @@
+{
+  "macos.appsUtilitiesTerminal": "アプリケーション › ユーティリティ › ターミナル",
+  "macos.diskUtility": "ディスクユーティリティ",
+  "macos.erase": "消去",
+  "macos.finder": "Finder",
+  "macos.guidPartitionMap": "GUIDパーティションマップ",
+  "macos.otherSignInSetUpLater": "その他のサインインオプション › あとで設定",
+  "macos.recovery": "復旧",
+  "macos.reinstallMacOS": "macOSを再インストール",
+  "macos.setupAssistant": "設定アシスタント",
+  "macos.showAllDevices": "表示 › すべてのデバイスを表示",
+  "macos.utilitiesTerminal": "ユーティリティ › ターミナル",
+  "macos.volume": "ボリューム"
+}

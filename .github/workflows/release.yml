@@ -1,0 +1,171 @@
+name: Verify, Pack & Release
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Run deterministic locale & layout verifier
+        shell: pwsh
+        run: python scripts/verify-locale.py
+
+      - name: Download and verify pinned Reims-Go CLI (v0.3.0)
+        shell: pwsh
+        run: |
+          $url = "https://github.com/Nwflower/Reims-Go/releases/download/v0.3.0/reims-go-v0.3.0-windows-amd64.exe"
+          $expectedSha = "8d111673ec25f7fe691186173c9e4a093435727120aea28bae9b579db79db093"
+          $reimsBin = Join-Path $env:RUNNER_TEMP "reims-go.exe"
+          Invoke-WebRequest -Uri $url -OutFile $reimsBin
+          $actualSha = (Get-FileHash -Algorithm SHA256 $reimsBin).Hash.ToLowerInvariant()
+          if ($actualSha -ne $expectedSha) {
+            throw "reims-go.exe SHA-256 mismatch: got $actualSha want $expectedSha"
+          }
+
+      - name: Stage files, run locale check & plugin doctor, and pack
+        shell: pwsh
+        run: |
+          $manifest = Get-Content plugin.json -Raw | ConvertFrom-Json
+          $version = $manifest.version
+          $pluginId = $manifest.id
+          $reimsBin = Join-Path $env:RUNNER_TEMP "reims-go.exe"
+
+          $stageDir = Join-Path $env:RUNNER_TEMP "stage\$pluginId"
+          if (Test-Path $stageDir) { Remove-Item $stageDir -Recurse -Force }
+          New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
+          $stageLocales = Join-Path $stageDir "locales"
+          New-Item -ItemType Directory -Force -Path $stageLocales | Out-Null
+
+          Copy-Item plugin.json, icon.svg, LICENSE, README.md -Destination $stageDir
+          Copy-Item locales/*.json -Destination $stageLocales
+
+          function Invoke-ReimsCli {
+            param([string[]]$ArgList)
+            $psi = [System.Diagnostics.ProcessStartInfo]::new()
+            $psi.FileName = $reimsBin
+            foreach ($a in $ArgList) { [void]$psi.ArgumentList.Add($a) }
+            $psi.RedirectStandardOutput = $true
+            $psi.RedirectStandardError = $true
+            $psi.UseShellExecute = $false
+            $proc = [System.Diagnostics.Process]::Start($psi)
+            $stdoutTask = $proc.StandardOutput.ReadToEndAsync()
+            $stderrTask = $proc.StandardError.ReadToEndAsync()
+            $proc.WaitForExit()
+            $stdout = $stdoutTask.GetAwaiter().GetResult()
+            $stderr = $stderrTask.GetAwaiter().GetResult()
+            if ($stderr) { Write-Host $stderr }
+            if ($proc.ExitCode -ne 0) {
+              throw "reims-go $($ArgList -join ' ') exited with $($proc.ExitCode): $stderr"
+            }
+            return $stdout
+          }
+
+          $localeOut = Invoke-ReimsCli @("plugin", "locale", "check", "--json", $stageDir)
+          $localeOut | Write-Output
+          $localeReports = @($localeOut | ConvertFrom-Json)
+          if ($localeReports.Count -lt 1) {
+            throw "reims-go plugin locale check returned no reports"
+          }
+          foreach ($rep in $localeReports) {
+            if ($rep.errors -ne 0) {
+              throw "locale check reported $($rep.errors) error(s) for $($rep.locale)"
+            }
+            $pct = [math]::Round([double]$rep.total_percent, 1)
+            if ($pct -lt 100.0 -or $rep.total_translated -ne $rep.total_reference) {
+              throw "locale coverage for $($rep.locale) is $($rep.total_translated)/$($rep.total_reference) ($pct%), expected 100.0%"
+            }
+          }
+
+          $doctorOut = Invoke-ReimsCli @("plugin", "doctor", "--json", $stageDir)
+          $doctorOut | Write-Output
+          $report = $doctorOut | ConvertFrom-Json
+          if (-not $report.passed -or $report.hard_blocked) {
+            throw "reims-go plugin doctor failed on staged directory"
+          }
+
+          $distDir = Join-Path (Get-Location).Path "dist"
+          New-Item -ItemType Directory -Force -Path $distDir | Out-Null
+          $zipName = "$pluginId-$version.zip"
+          $zipPath = Join-Path $distDir $zipName
+          $packOut = Invoke-ReimsCli @("plugin", "pack", "--json", "--out", $zipPath, $stageDir)
+          $packOut | Write-Output
+
+          $hash = (Get-FileHash -Algorithm SHA256 $zipPath).Hash.ToLowerInvariant()
+          "$hash  $zipName`n" | Set-Content -NoNewline -Encoding ascii "$zipPath.sha256"
+
+          $zipDoctorOut = Invoke-ReimsCli @("plugin", "doctor", "--json", $zipPath)
+          $zipDoctorOut | Write-Output
+          $zipDoctorReport = $zipDoctorOut | ConvertFrom-Json
+          if (-not $zipDoctorReport.passed -or $zipDoctorReport.hard_blocked) {
+            throw "packed zip plugin doctor failed"
+          }
+
+          "PLUGIN_ID=$pluginId" >> $env:GITHUB_ENV
+          "PLUGIN_VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Upload packed plugin artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: reims-go-lang-ja-jp-dist
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Verify tag matches plugin.json version
+        shell: pwsh
+        run: |
+          $manifest = Get-Content plugin.json -Raw | ConvertFrom-Json
+          $expectedTag = "v$($manifest.version)"
+          if ($env:GITHUB_REF_NAME -ne $expectedTag) {
+            throw "Tag '$env:GITHUB_REF_NAME' does not match plugin.json version '$expectedTag'"
+          }
+          "PLUGIN_ID=$($manifest.id)" >> $env:GITHUB_ENV
+          "PLUGIN_VERSION=$($manifest.version)" >> $env:GITHUB_ENV
+
+      - name: Download packed plugin artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: reims-go-lang-ja-jp-dist
+          path: dist
+
+      - name: Verify SHA-256 before publishing release
+        shell: pwsh
+        run: |
+          $zipName = "$env:PLUGIN_ID-$env:PLUGIN_VERSION.zip"
+          $zipPath = Join-Path "dist" $zipName
+          $shaPath = "$zipPath.sha256"
+          $expected = ((Get-Content $shaPath -Raw).Trim() -split '\s+')[0].ToLowerInvariant()
+          $actual = (Get-FileHash -Algorithm SHA256 $zipPath).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) {
+            throw "Release SHA-256 verification failed: got $actual want $expected"
+          }
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          files: |
+            dist/${{ env.PLUGIN_ID }}-${{ env.PLUGIN_VERSION }}.zip
+            dist/${{ env.PLUGIN_ID }}-${{ env.PLUGIN_VERSION }}.zip.sha256

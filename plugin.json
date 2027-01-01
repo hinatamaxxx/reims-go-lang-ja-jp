@@ -1,0 +1,365 @@
+{
+  "schema": 1,
+  "id": "community.lang.ja-jp",
+  "version": "1.0.0",
+  "name": {
+    "zh-CN": "日语语言包 (日本語)",
+    "en-US": "Japanese Language Pack (日本語)",
+    "ja-JP": "日本語言語パック"
+  },
+  "description": {
+    "zh-CN": "适用于 Reims-Go 的完整日语界面、后端、托盘、CLI 与内置插件本地化语言包。",
+    "en-US": "Complete Japanese (ja-JP) localization for Reims-Go UI, backend, tray, CLI, and built-in plugins.",
+    "ja-JP": "Reims-Go の全画面・バックエンド・トレイ・CLI・内蔵プラグインを完全日本語化する言語パックです。"
+  },
+  "publisher": "hinatamaxxx",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/hinatamaxxx/reims-go-lang-ja-jp",
+  "icon": {
+    "tone": "rose",
+    "svg": "icon.svg"
+  },
+  "engines": {
+    "reims-go": ">=0.3.0",
+    "pluginApi": "^1.0.0"
+  },
+  "contributes": {
+    "locales": [
+      {
+        "locale": "ja-JP",
+        "label": "日本語",
+        "fallback": "en-US",
+        "files": {
+          "core": "locales/core.json",
+          "vm": "locales/vm.json",
+          "wizard": "locales/wizard.json",
+          "settings": "locales/settings.json",
+          "plugins": "locales/plugins.json",
+          "native": "locales/native.json",
+          "macosGlossary": "locales/macos-glossary.json"
+        },
+        "pluginOverrides": {
+          "builtin.core": {
+            "manifest": {
+              "name": "Reims-Go コア",
+              "description": "ホストの既定の外観と基本機能（常に有効）",
+              "fields": {
+                "theme.builtin.theme.default.name": "既定"
+              }
+            }
+          },
+          "builtin.guest.macos": {
+            "manifest": {
+              "name": "macOS 仮想マシンサポート",
+              "description": "macOS ゲストドライバー、起動準備、インストールガイド、ホスト互換ワークアラウンド",
+              "fields": {
+                "driver.builtin.driver.reims-macos.name": "macOS (Reims vGPU)",
+                "settings.title": "macOS 仮想マシン",
+                "setting.install_guide.title": "仮想マシンウィンドウのインストールガイド",
+                "setting.install_guide.description": "仮想マシンウィンドウの横に macOS のインストールおよび復旧のステップガイドを表示します",
+                "setting.whpx_fallback.title": "WHPX 互換フォールバック",
+                "setting.whpx_fallback.description": "ホストがネスト仮想化プロパティをサポートしない場合、初回起動時のクラッシュを防ぐため kernel-irqchip=off を自動追加します。トラブルシューティング時のみオフにしてください",
+                "setting.win10_cold_reboot.title": "Windows 10 コールドリブート回避策",
+                "setting.win10_cold_reboot.description": "Windows 10 で macOS の再起動後に仮想マシンを自動で再起動します。トラブルシューティング時のみオフにしてください"
+              }
+            }
+          },
+          "builtin.bridge.clipboard": {
+            "manifest": {
+              "name": "クリップボード同期",
+              "description": "Windows と macOS の間でコピーしたテキスト、スクリーンショット、ファイルを同期します",
+              "fields": {
+                "settings.title": "クリップボード同期",
+                "setting.enabled.title": "クリップボード同期を有効化",
+                "setting.direction.title": "同期方向",
+                "setting.direction.enum.bidirectional": "双方向",
+                "setting.direction.enum.host-to-guest": "ホストから仮想マシンのみ",
+                "setting.direction.enum.guest-to-host": "仮想マシンからホストのみ",
+                "setting.direction.enumLabels.0": "双方向",
+                "setting.direction.enumLabels.1": "ホストから仮想マシンのみ",
+                "setting.direction.enumLabels.2": "仮想マシンからホストのみ",
+                "setting.sync_images.title": "クリップボード画像を同期",
+                "setting.max_image_mb.title": "画像サイズ上限 (MB)",
+                "setting.sync_files.title": "クリップボードファイルを同期",
+                "setting.max_file_mb.title": "ファイル転送上限 (MB)",
+                "setting.max_file_mb.description": "macOS から Windows へ貼り付ける場合や共有マウントが利用できない場合の、1 回あたりの合計転送サイズを制限します。"
+              }
+            }
+          },
+          "builtin.bridge.guest-tools": {
+            "manifest": {
+              "name": "Guest Tools トランスポート",
+              "description": "共有フォルダーやスリープ防止を支えるホスト・ゲスト間の通信チャネル",
+              "fields": {
+                "setting.integration_enabled.title": "Guest Tools 連携",
+                "setting.integration_enabled.description": "仮想マシンの設定に従うと現在の選択を維持します。オフにするとトークンが失効し共有が停止します。再度オンにした後は Guest Tools を再インストールしてください。",
+                "setting.integration_enabled.enum.inherit": "仮想マシンの設定に従う",
+                "setting.integration_enabled.enum.true": "オン",
+                "setting.integration_enabled.enum.false": "オフ",
+                "setting.integration_enabled.enumLabels.0": "仮想マシンの設定に従う",
+                "setting.integration_enabled.enumLabels.1": "オン",
+                "setting.integration_enabled.enumLabels.2": "オフ"
+              }
+            }
+          },
+          "builtin.computer-use": {
+            "manifest": {
+              "name": "仮想マシン操作 (Computer Use)",
+              "description": "ホストコンソール経由で仮想マシンの画面・ポインター・キーボードへのアクセスを直列化します"
+            }
+          },
+          "builtin.downloader.parallel": {
+            "manifest": {
+              "name": "マルチスレッドダウンロード高速化",
+              "description": "macOS インストールイメージやランタイムのダウンロードを高速化する内蔵の純 Go マルチスレッド HTTP 分割ダウンロードエンジン（既定で直接接続、外部ウィンドウなし）",
+              "fields": {
+                "settings.title": "マルチスレッドダウンロード高速化",
+                "setting.proxy_mode.title": "ネットワーク接続方式",
+                "setting.proxy_mode.description": "直接接続はシステムプロキシをバイパスして Apple CDN へ高速接続します。自動判別は Apple CDN のみ直接接続し、その他はシステムプロキシを使用します",
+                "setting.proxy_mode.enum.direct": "直接接続",
+                "setting.proxy_mode.enum.auto": "自動判別",
+                "setting.proxy_mode.enum.system": "システムプロキシ",
+                "setting.proxy_mode.enumLabels.0": "直接接続",
+                "setting.proxy_mode.enumLabels.1": "自動判別",
+                "setting.proxy_mode.enumLabels.2": "システムプロキシ",
+                "setting.connections.title": "同時接続数",
+                "setting.connections.description": "同時に確立する独立した HTTP Range 接続の数",
+                "setting.connections.enum.4": "4 接続",
+                "setting.connections.enum.8": "8 接続",
+                "setting.connections.enum.16": "16 接続（推奨）",
+                "setting.connections.enum.32": "32 接続",
+                "setting.connections.enumLabels.0": "4 接続",
+                "setting.connections.enumLabels.1": "8 接続",
+                "setting.connections.enumLabels.2": "16 接続（推奨）",
+                "setting.connections.enumLabels.3": "32 接続",
+                "setting.stall_timeout_sec.title": "単一接続の停滞タイムアウト (秒)",
+                "setting.stall_timeout_sec.description": "指定時間内にデータが届かないワーカー接続を自動的に切断・再接続して再ダウンロードします"
+              }
+            }
+          },
+          "builtin.driver.reims-macos": {
+            "manifest": {
+              "name": "macOS (Reims vGPU)",
+              "description": "Reims vGPU ランタイムを使用して macOS 仮想マシンを実行します",
+              "fields": {
+                "create.cpus.title": "vCPU 数",
+                "create.memory.title": "メモリ",
+                "create.disk_size.title": "ディスク容量",
+                "create.disk_cache.title": "ディスクキャッシュ",
+                "create.gpu.title": "GPU",
+                "create.guest_lang.title": "システム言語",
+                "create.audio_backend.title": "オーディオバックエンド",
+                "setting.cpus.title": "vCPU 数",
+                "setting.memory.title": "メモリ",
+                "setting.disk_cache.title": "ディスクキャッシュ",
+                "setting.gpu.title": "GPU",
+                "setting.resolution.title": "解像度",
+                "setting.audio_backend.title": "オーディオバックエンド",
+                "setting.guest_lang.title": "システム言語",
+                "setting.nested_virt.title": "ネストされた仮想化"
+              }
+            }
+          },
+          "builtin.driver.stambha": {
+            "manifest": {
+              "name": "macOS ARM64（プレビュー）",
+              "description": "Stambha ランタイムを使用して ARM64 版 macOS 仮想マシンを実行します",
+              "fields": {
+                "runtimeKind.stambha-hosted.name": "Stambha ランタイム",
+                "create.restore_ipsw.title": "IPSW インストールイメージ",
+                "create.restore_ipsw.description": "新しいシステムディスクを準備するための macOS 27.2.1 (26B131) IPSW を選択します。作成には約 10〜15 分かかり、Apple 署名サービスへの接続と 86 GiB 以上の空き容量が必要です",
+                "create.development_restore.title": "開発用復元モード（Apple FDR デバイスプロビジョニングなし）",
+                "create.development_restore.description": "Apple 署名サービスから起動チケットを取得し、FDR デバイスプロビジョニングをスキップします。インストール後の macOS には FDR プロビジョニングやアクティベーション記録は含まれません。オフにすると標準復元を実行しますが、Apple が仮想デバイスのプロビジョニングを拒否するとインストールが中断されます。",
+                "create.boot_volume.title": "起動メディアフォルダー",
+                "create.usb_image.title": "USB イメージ（RAW）",
+                "create.media_bus.title": "起動イメージバス",
+                "create.raw_disk.title": "書き込み可能な仮想ディスク（RAW / QCOW2）",
+                "create.memory.title": "仮想マシン合計メモリ",
+                "create.memory.description": "Stambha の変換ヒープおよびコードプールと共有されます。16G 設定時に macOS が利用できるメモリは約 9.6 GiB です（最小 8G、IPSW インストール時は 12G 以上、16G 以上を推奨）",
+                "create.cpus.title": "CPU コア数",
+                "create.accelerator.title": "CPU アクセラレーター",
+                "create.hosted_gpu.title": "ホスト Reims Metal GPU アクセラレーション",
+                "create.gpu.title": "GPU セレクター（auto / VID:DID / ICD）",
+                "create.display.title": "ディスプレイウィンドウ",
+                "create.stela_args.title": "追加の Stambha 起動引数",
+                "setting.restore_ipsw.title": "IPSW インストールイメージ",
+                "setting.restore_ipsw.description": "新しいシステムディスクを準備するための macOS 27.2.1 (26B131) IPSW を選択します。作成には約 10〜15 分かかり、Apple 署名サービスへの接続と 86 GiB 以上の空き容量が必要です",
+                "setting.development_restore.title": "開発用復元モード（Apple FDR デバイスプロビジョニングなし）",
+                "setting.development_restore.description": "Apple 署名サービスから起動チケットを取得し、FDR デバイスプロビジョニングをスキップします。インストール後の macOS には FDR プロビジョニングやアクティベーション記録は含まれません。オフにすると標準復元を実行しますが、Apple が仮想デバイスのプロビジョニングを拒否するとインストールが中断されます。",
+                "setting.boot_volume.title": "起動メディアフォルダー",
+                "setting.usb_image.title": "USB イメージ（RAW）",
+                "setting.media_bus.title": "起動イメージバス",
+                "setting.raw_disk.title": "書き込み可能な仮想ディスク（RAW / QCOW2）",
+                "setting.memory.title": "仮想マシン合計メモリ",
+                "setting.memory.description": "Stambha の変換ヒープおよびコードプールと共有されます。16G 設定時に macOS が利用できるメモリは約 9.6 GiB です（最小 8G、IPSW インストール時は 12G 以上、16G 以上を推奨）",
+                "setting.cpus.title": "CPU コア数",
+                "setting.accelerator.title": "CPU アクセラレーター",
+                "setting.hosted_gpu.title": "ホスト Reims Metal GPU アクセラレーション",
+                "setting.gpu.title": "GPU セレクター（auto / VID:DID / ICD）",
+                "setting.display.title": "ディスプレイウィンドウ",
+                "setting.stela_args.title": "追加の Stambha 起動引数"
+              }
+            }
+          },
+          "builtin.driver.apple-vz": {
+            "manifest": {
+              "name": "macOS（Apple 仮想化）",
+              "description": "Apple シリコン搭載 Mac 上で ARM64 版 macOS 仮想マシンを実行します"
+            }
+          },
+          "reims.driver.linux-vmm": {
+            "manifest": {
+              "name": "Linux 仮想マシンドライバー (reims-vmm)",
+              "description": "独立した Rust 製 WHP 仮想化エンジン reims-vmm を使用し、QEMU なしで公式 Linux カーネルおよび Cloud-Init 仮想マシンを実行します。",
+              "fields": {
+                "driver.reims.driver.linux-vmm.name": "Linux (reims-vmm)",
+                "runtimeKind.reims-vmm.name": "Reims VMM (WHP)",
+                "create.title": "Linux 仮想マシンを作成 (reims-vmm)",
+                "settings.title": "Linux 仮想マシンの設定",
+                "create.kernel.title": "Linux カーネルファイル",
+                "create.initrd.title": "初期 RAM ディスク (initrd)",
+                "create.firmware_code.title": "UEFI ファームウェアコード (OVMF_CODE)",
+                "create.firmware_vars.title": "UEFI 変数ファイル (OVMF_VARS)",
+                "create.cmdline.title": "カーネル起動引数",
+                "create.disk.title": "システムディスク / ISO イメージ",
+                "create.cpus.title": "vCPU 数",
+                "create.memory_mib.title": "メモリ (MiB)",
+                "create.gpu_enabled.title": "グラフィックス表示を有効化 (virtio-gpu)",
+                "create.window_enabled.title": "独立した表示ウィンドウを開く",
+                "create.distro.title": "ディストリビューション",
+                "create.net_enabled.title": "ネットワークを有効化",
+                "create.ssh_port.title": "ゲスト SSH ポート",
+                "create.ssh_user.title": "既定の SSH ユーザー名",
+                "create.cloud_init_user_data.title": "Cloud-Init user-data パス",
+                "create.cloud_init_meta_data.title": "Cloud-Init meta-data パス",
+                "setting.cpus.title": "vCPU 数",
+                "setting.memory_mib.title": "メモリ (MiB)",
+                "setting.gpu_enabled.title": "グラフィックス表示を有効化 (virtio-gpu)",
+                "setting.window_enabled.title": "独立した表示ウィンドウを開く",
+                "setting.cmdline.title": "カーネル起動引数",
+                "setting.net_enabled.title": "ネットワークを有効化",
+                "setting.ssh_port.title": "ゲスト SSH ポート",
+                "setting.ssh_user.title": "既定の SSH ユーザー名"
+              }
+            }
+          },
+          "reims.driver.wsl": {
+            "manifest": {
+              "name": "WSL Linux ディストリビューションドライバー",
+              "description": "ローカルの WSL ディストリビューションを管理し、公式 RootFS アーカイブから新規インスタンスをインポートします（非管理ディストリビューションを厳格に保護）。",
+              "fields": {
+                "driver.reims.driver.wsl.name": "WSL (Windows サブシステム)",
+                "create.title": "WSL Linux インスタンスを作成",
+                "settings.title": "WSL インスタンスの設定",
+                "create.rootfs_path.title": "Linux RootFS アーカイブ",
+                "create.distro.title": "ディストリビューション",
+                "create.wsl_version.title": "WSL バージョン",
+                "create.default_user.title": "既定のユーザー（任意）",
+                "create.default_user.description": "インポート後に自動作成して既定のログインユーザーとして設定する Linux ユーザー名",
+                "setting.distro.title": "ディストリビューション",
+                "setting.default_user.title": "既定のユーザー"
+              }
+            }
+          },
+          "reims.driver.android": {
+            "manifest": {
+              "name": "Android 仮想マシンドライバー (reims-vmm)",
+              "description": "独立した Rust 製 WHP 仮想化エンジン reims-vmm を使用し、QEMU なしで公式 x86_64 Android ディストリビューション（Bliss OS 等）を専用表示ウィンドウ・入力・ADB 対応で実行します。",
+              "fields": {
+                "driver.reims.driver.android.name": "Android (reims-vmm)",
+                "runtimeKind.reims-vmm.name": "Reims VMM (WHP)",
+                "create.title": "Android 仮想マシンを作成 (reims-vmm)",
+                "settings.title": "Android 仮想マシンの設定",
+                "create.distro.title": "Android ディストリビューション",
+                "create.media_path.title": "公式 x86_64 Android ISO イメージ",
+                "create.cpus.title": "vCPU 数",
+                "create.memory_mib.title": "メモリ (MiB)",
+                "create.data_disk_gb.title": "永続データディスク (GiB)",
+                "create.window_enabled.title": "起動時に表示ウィンドウを開く",
+                "create.firmware_code.title": "UEFI ファームウェアコード（任意・自動検出）",
+                "create.firmware_vars.title": "UEFI 変数テンプレート（任意）",
+                "setting.cpus.title": "vCPU 数",
+                "setting.memory_mib.title": "メモリ (MiB)",
+                "setting.window_enabled.title": "起動時に表示ウィンドウを開く"
+              }
+            }
+          },
+          "builtin.runtime.reims-vgpu": {
+            "manifest": {
+              "name": "Reims vGPU ランタイム",
+              "description": "macOS 仮想マシン向けの標準 Reims vGPU ポータブルランタイム"
+            }
+          },
+          "builtin.images.macos": {
+            "manifest": {
+              "name": "macOS イメージソース",
+              "description": "Apple 公式の macOS イメージカタログの閲覧・ダウンロード・ローカル管理を提供します",
+              "fields": {
+                "imageSource.macos.title": "macOS",
+                "imageSource.macos.description": "Apple 提供の公式 macOS イメージ"
+              }
+            }
+          },
+          "builtin.input": {
+            "manifest": {
+              "name": "ホスト入力サービスと IME ブリッジ",
+              "description": "Windows の IME を使って仮想マシンへ直接文字を入力します"
+            }
+          },
+          "builtin.macos.app-window": {
+            "manifest": {
+              "name": "macOS アプリウィンドウ",
+              "description": "アクティブな macOS アプリを独立した Windows ウィンドウで表示・操作します",
+              "fields": {
+                "menu.open.title": "アプリを別ウィンドウで開く",
+                "command.open.title": "アプリを別ウィンドウで開く"
+              }
+            }
+          },
+          "builtin.macos.autoinstall": {
+            "manifest": {
+              "name": "macOS 自動インストールアシスタント",
+              "description": "ローカル OCR・視覚プローブ・宣言的ステートマシンによるオフラインの macOS 無人初期インストール（クラウド API 不使用、スクリーンショットはローカル完結）",
+              "fields": {
+                "settings.title": "macOS 自動インストール",
+                "setting.account_password.title": "新規アカウントパスワード（インストール専用）",
+                "setting.account_password.description": "ホストによって暗号化保護され、アカウント作成フォームへの入力のみに使用されます。既定ではデスクトップ表示後に自動消去されます",
+                "setting.ocr_backend.title": "ローカル OCR バックエンド",
+                "setting.ocr_backend.description": "Windows 標準の OCR を使用します。Windows の「設定」でゲスト言語に対応する OCR 言語パックをインストールしてください。",
+                "setting.ocr_backend.enum.auto": "自動",
+                "setting.ocr_backend.enum.winocr": "Windows OCR",
+                "setting.ocr_backend.enumLabels.0": "自動",
+                "setting.ocr_backend.enumLabels.1": "Windows OCR"
+              }
+            }
+          },
+          "builtin.network.npcap": {
+            "manifest": {
+              "name": "Npcap ネットワークブリッジ",
+              "description": "Npcap を介して仮想マシンごとに独立した物理アップリンクブリッジと稼働中のアップリンク切替を提供します"
+            }
+          },
+          "builtin.install-guide": {
+            "manifest": {
+              "name": "macOS インストールガイド",
+              "description": "仮想マシンウィンドウの横に macOS のインストールおよび復旧のステップガイドを表示します"
+            }
+          },
+          "reims.agent": {
+            "manifest": {
+              "name": "MCP サービス",
+              "description": "ホスト認可済みの制御チャネル経由で MCP クライアントに仮想マシン操作ツールを提供します",
+              "fields": {
+                "settings.title": "MCP サービス",
+                "setting.allow_ai_access.title": "AI によるこの仮想マシンへのアクセスを許可",
+                "setting.allow_ai_access.description": "有効にすると、MCP クライアントがこの仮想マシンの画面閲覧、デスクトップ操作、SSH 接続を行えるようになります。",
+                "setting.username.title": "macOS ユーザー名",
+                "setting.login_password.title": "macOS ログインパスワード"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
