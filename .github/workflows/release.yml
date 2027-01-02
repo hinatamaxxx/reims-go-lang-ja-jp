@@ -23,17 +23,41 @@ jobs:
         shell: pwsh
         run: python scripts/verify-locale.py
 
-      - name: Download and verify pinned Reims-Go CLI (v0.3.0)
+      - name: Checkout Reims-Go main CLI source (pinned)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: Nwflower/Reims-Go
+          ref: de7f5ca3b67811600663f2416ce7fbc58410d710
+          path: _reims-go-cli-src
+          persist-credentials: false
+
+      - name: Setup Go from Reims-Go go.mod
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: _reims-go-cli-src/go.mod
+
+      - name: Build headless Reims-Go CLI from main
         shell: pwsh
         run: |
-          $url = "https://github.com/Nwflower/Reims-Go/releases/download/v0.3.0/reims-go-v0.3.0-windows-amd64.exe"
-          $expectedSha = "8d111673ec25f7fe691186173c9e4a093435727120aea28bae9b579db79db093"
           $reimsBin = Join-Path $env:RUNNER_TEMP "reims-go.exe"
-          Invoke-WebRequest -Uri $url -OutFile $reimsBin
-          $actualSha = (Get-FileHash -Algorithm SHA256 $reimsBin).Hash.ToLowerInvariant()
-          if ($actualSha -ne $expectedSha) {
-            throw "reims-go.exe SHA-256 mismatch: got $actualSha want $expectedSha"
+          Push-Location _reims-go-cli-src
+          New-Item -ItemType Directory -Force -Path "cmd/reims-doctor" | Out-Null
+          @'
+          package main
+
+          import (
+          	"os"
+          	"github.com/Nwflower/reims-go/internal/cli"
+          )
+
+          func main() {
+          	os.Exit(cli.Main(os.Args[1:]))
           }
+          '@ | Set-Content -Encoding utf8 "cmd/reims-doctor/main.go"
+          $env:CGO_ENABLED = "0"
+          go build -o $reimsBin ./cmd/reims-doctor
+          Pop-Location
+          Remove-Item -Recurse -Force _reims-go-cli-src
 
       - name: Stage files, run locale check & plugin doctor, and pack
         shell: pwsh

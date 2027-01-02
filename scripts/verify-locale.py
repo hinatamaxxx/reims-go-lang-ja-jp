@@ -34,7 +34,7 @@ CANONICAL_FILES = (
     "wizard.json",
 )
 
-EXPECTED_TOTAL_KEYS = 2151
+EXPECTED_TOTAL_KEYS = 2234
 EXPECTED_LICENSE_BYTES = 11358
 EXPECTED_LICENSE_SHA256 = (
     "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
@@ -98,12 +98,8 @@ PRINTF_RE = re.compile(
     r"%(?:\[\d+\])?[-+#0]*(?:\d+|\*)?(?:\.(?:\d+|\*))?[vTtbcdoqxXUeEfFgGsp]"
 )
 
-# Keys whose placeholders were introduced after Reims-Go v0.3.0 (e.g. main added
-# {shortcut}, while v0.3.0 rejects unknown placeholders as hard errors).
-V030_COMPAT_OMITTED_VARS: dict[tuple[str, str], set[str]] = {
-    ("vm.json", "sendTextDesc"): {"shortcut"},
-    ("vm.json", "sendTextConfirm"): {"shortcut"},
-}
+# All current main placeholders (including {shortcut}) are now matched directly.
+V030_COMPAT_OMITTED_VARS: dict[tuple[str, str], set[str]] = {}
 
 
 def extract_printf_verbs(text: str) -> list[str]:
